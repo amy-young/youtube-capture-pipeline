@@ -145,7 +145,7 @@ ${text.substring(0, 50000)}`;
 
 return [{
   json: {
-    model: "google/gemini-2.5-flash",
+    model: "google/gemini-3.5-flash-lite",
     messages: [{ role: "user", content: prompt }],
     temperature: 0.3,
     max_tokens: 2500,

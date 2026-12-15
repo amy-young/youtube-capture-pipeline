@@ -104,7 +104,7 @@ existing wiki compiler run.
 
 ## Costs (approximate)
 
-- Mining pass: Gemini 2.5 Flash ~$0.005–0.01/video
+- Mining pass: Gemini 3.5 Flash-Lite ~$0.005–0.01/video
 - Autofile synthesis: existing pipeline cost (~$0.0055/doc)
 - Content brief: one LLM call per run (sonnet-4-6 ≈ $0.05–0.15 depending on capture volume)
 - YouTube API: playlistItems reads are ~1 quota unit each — daily polling of ~10

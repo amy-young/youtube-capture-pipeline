@@ -24,7 +24,7 @@ flowchart TD
     D -->|trusted channel or<br/>'transcript' playlist| E[Auto-file path]
     D -->|'Capture' playlist| F[Digest path]
     E --> G[Markdown w/ category frontmatter<br/>→ Drive _INBOX]
-    G --> H[Doc pipeline: category lens synthesis<br/>Gemini 2.5 Flash]
+    G --> H[Doc pipeline: category lens synthesis<br/>Gemini 3.5 Flash-Lite]
     H --> I[(Knowledge base<br/>+ entity extraction)]
     E --> F
     F --> J[Mining pass: summary,<br/>resources, verdict]
@@ -66,7 +66,7 @@ Every claim carries the video's **publish date** (not capture date), so backlog 
 
 - **n8n** (self-hosted) — orchestration; two workflows + a patched document pipeline
 - **yt-dlp** — transcripts + metadata, executed on the VPS host via n8n's SSH node
-- **Gemini 2.5 Flash** via OpenRouter — mining + lens synthesis (~$0.005–0.01/video)
+- **Gemini 3.5 Flash-Lite** via OpenRouter — mining + lens synthesis (~$0.005–0.01/video)
 - **Google Sheets** — configuration, dedup ledger, resource tracker
 - **Google Drive** — file transport between pipeline stages
 - **Postgres + PostgREST** — knowledge base (thoughts + entity extraction)
