@@ -56,7 +56,7 @@ Import `watcher-workflow.json`. Replace:
 | `YOUR_DRIVE_CREDENTIAL_ID` | Google Drive credential ID (2 nodes) |
 | `YOUR_GMAIL_CREDENTIAL_ID` | Gmail credential ID (1 node) |
 | `YOUR_SSH_CREDENTIAL_ID` | SSH credential for the VPS host (1 node) |
-| `YOUR_USER` | your user on the VPS host, in the yt-dlp command's deno + cookies paths (1 node) |
+| `YOUR_USER` | your user on the VPS host, in the yt-dlp command's yt-dlp, deno + cookies paths (1 node). The command expects yt-dlp at `/home/YOUR_USER/.local/bin/yt-dlp` |
 | `YOUR_OPENROUTER_API_KEY` | your OpenRouter API key (1 node) |
 | `YOUR_INBOX_FOLDER_ID` | your Drive `_INBOX` folder ID (1 node) |
 | `YOUR_DIGEST_FOLDER_ID` | folder ID from step 3 (1 node) |
@@ -73,7 +73,8 @@ Then export both workflows fresh so your saved copies match what's live.
 3. Verify: digest email arrives + digest .md in the youtube-digest folder + resources
    rows appended; autofile video lands in `_INBOX` and the doc pipeline processes it
    with the right lens (check the synthesis has `**Category:**`)
-4. Toggle Active. It runs daily at 5:30am; the digest email lands before the 6am target.
+4. Optional: in Settings, pick an Error workflow. The run fails on purpose if YouTube refuses any download, so this is how you hear about it.
+5. Toggle Active. It runs daily at 5:30am; the digest email lands before the 6am target.
 
 ## The content loop (after capture is flowing)
 

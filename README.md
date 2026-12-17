@@ -91,7 +91,7 @@ All IDs, keys, and paths are placeholders (`YOUR_SHEET_ID`, `YOUR_OPENROUTER_API
 
 Things that will bite you if you build this yourself:
 
-1. **YouTube bot-blocks datacenter IPs.** yt-dlp on a VPS gets "Sign in to confirm you're not a bot." Fix: export browser cookies (from an incognito session you then close, so they don't rotate) + install a JS runtime (deno) for player parsing. Cookies expire every few weeks — the system's one recurring maintenance task.
+1. **YouTube bot-blocks datacenter IPs.** yt-dlp on a VPS gets "Sign in to confirm you're not a bot." Fix: export browser cookies (from an incognito session you then close, so they don't rotate) + install a JS runtime (deno) for player parsing. Cookies expire every few weeks — the system's one recurring maintenance task. Keep yt-dlp current too: an old build fails on YouTube's newer players even with good cookies.
 2. **n8n's Execute Command node may be unavailable** on your instance. The SSH node (to the Docker *host*) is the durable alternative — it also survives container auto-updates, which would wipe any yt-dlp installed inside the container.
 3. **`$('node').all()` inside an n8n loop returns only the last iteration.** Collecting across a `SplitInBatches` loop requires iterating `runIndex` explicitly. My first digest email contained exactly one video because of this.
 4. **YouTube's Watch Later playlist is invisible to the API** — a long-standing limitation. Treat it as a TV-side inbox and move keepers to a real playlist from your phone.
@@ -99,6 +99,7 @@ Things that will bite you if you build this yourself:
 6. **Update-Row nodes with empty mapped fields overwrite cells with blanks** in the Google Sheets node — delete unused mappings, don't leave them empty.
 7. **A fetch limit on a growing playlist fails silently.** My watcher fetched the first 50 items of each playlist. Once the Capture playlist passed 50, new saves landed outside the window and the digest just stopped, with no error, for more than ten weeks. Fix: fetch everything (`returnAll`), and drain each queue playlist as items are processed so it can't outgrow any limit again.
 8. **n8n's built-in YouTube node can't delete playlist items.** Its delete sends the item `id` in the request body; the API wants it as a query parameter, so every delete fails with a 400, and under continue-on-error that failure is silent. Use an HTTP Request node (`DELETE .../playlistItems?id=...`) with the YouTube OAuth credential instead.
+9. **A refused download can look like a successful run.** With yt-dlp's errors sent to `/dev/null`, one run "succeeded" with 72 empty videos, marked them all done, and sent no digest. Now a refused video stays out of the ledger and retries next run, and the workflow fails after the digest goes out, so an n8n error workflow can alert you. Also: request `en-orig` captions before `en` (which often returns HTTP 429), and `--print` only the fields you need, because `--dump-json` can exceed 10 MB per video.
 
 ## License
 

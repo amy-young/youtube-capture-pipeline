@@ -20,7 +20,10 @@
       "name": "Daily 5:30am",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [-1680, 0]
+      "position": [
+        -1680,
+        0
+      ]
     },
     {
       "parameters": {
@@ -41,7 +44,10 @@
       "name": "Read playlists",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [-1440, -160],
+      "position": [
+        -1440,
+        -160
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_GSHEETS_CREDENTIAL_ID",
@@ -69,7 +75,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "executeOnce": true,
-      "position": [-1440, 0],
+      "position": [
+        -1440,
+        0
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_GSHEETS_CREDENTIAL_ID",
@@ -97,7 +106,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "executeOnce": true,
-      "position": [-1440, 160],
+      "position": [
+        -1440,
+        160
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_GSHEETS_CREDENTIAL_ID",
@@ -113,7 +125,10 @@
       "name": "One Item Per Playlist",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-960, 0]
+      "position": [
+        -960,
+        0
+      ]
     },
     {
       "parameters": {
@@ -127,7 +142,10 @@
       "name": "Get Playlist Items",
       "type": "n8n-nodes-base.youTube",
       "typeVersion": 1,
-      "position": [-720, 0],
+      "position": [
+        -720,
+        0
+      ],
       "credentials": {
         "youTubeOAuth2Api": {
           "id": "YOUR_YOUTUBE_CREDENTIAL_ID",
@@ -143,7 +161,10 @@
       "name": "Resolve New Videos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-480, 0]
+      "position": [
+        -480,
+        0
+      ]
     },
     {
       "parameters": {
@@ -154,18 +175,26 @@
       "name": "Loop Videos",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [-240, 0]
+      "position": [
+        -240,
+        0
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true },
+          "options": {
+            "caseSensitive": true
+          },
           "conditions": [
             {
               "id": "c-tagonly",
               "leftValue": "={{ $json.mode }}",
               "rightValue": "tag-only",
-              "operator": { "type": "string", "operation": "notEquals" }
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
             }
           ]
         },
@@ -175,18 +204,24 @@
       "name": "Needs Capture?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
         "cwd": "/tmp",
-        "command": "=VID=\"{{ $json.video_id }}\"; URL=\"https://www.youtube.com/watch?v=${VID}\"; yt-dlp --js-runtimes deno:/home/YOUR_USER/.deno/bin/deno --cookies /home/YOUR_USER/.config/yt-dlp-cookies.txt --dump-json --no-download --quiet \"$URL\" 2>/dev/null | head -c 200000; echo; echo \"===TRANSCRIPT===\"; yt-dlp --js-runtimes deno:/home/YOUR_USER/.deno/bin/deno --cookies /home/YOUR_USER/.config/yt-dlp-cookies.txt --write-auto-sub --skip-download --sub-langs en --sub-format vtt --no-write-playlist-metafiles --quiet -o \"/tmp/ytw_${VID}\" \"$URL\" 2>/dev/null; VTT=$(ls /tmp/ytw_${VID}*.vtt 2>/dev/null | head -1); if [ -n \"$VTT\" ]; then cat \"$VTT\"; rm -f \"$VTT\"; else echo \"NO_TRANSCRIPT_FOUND\"; fi"
+        "command": "=VID=\"{{ $json.video_id }}\"; URL=\"https://www.youtube.com/watch?v=${VID}\"; YT=/home/YOUR_USER/.local/bin/yt-dlp; ERR=\"/tmp/ytw_${VID}.err\"; : > \"$ERR\"; \"$YT\" --js-runtimes deno:/home/YOUR_USER/.deno/bin/deno --cookies /home/YOUR_USER/.config/yt-dlp-cookies.txt --quiet --no-warnings --skip-download --print \"%(.{id,title,channel,uploader,description,upload_date,duration_string})j\" \"$URL\" 2>>\"$ERR\"; echo; echo \"===TRANSCRIPT===\"; for L in en-orig en; do \"$YT\" --js-runtimes deno:/home/YOUR_USER/.deno/bin/deno --cookies /home/YOUR_USER/.config/yt-dlp-cookies.txt --quiet --no-warnings --write-auto-sub --skip-download --sub-langs \"$L\" --sub-format vtt --no-write-playlist-metafiles -o \"/tmp/ytw_${VID}\" \"$URL\" >/dev/null 2>>\"$ERR\"; VTT=$(ls /tmp/ytw_${VID}*.vtt 2>/dev/null | head -1); if [ -n \"$VTT\" ]; then break; fi; done; if [ -n \"$VTT\" ]; then cat \"$VTT\"; rm -f \"$VTT\"; else echo \"NO_TRANSCRIPT_FOUND\"; fi; echo; echo \"===ERRORS===\"; tail -c 1500 \"$ERR\"; rm -f \"$ERR\""
       },
       "id": "yw-0011",
       "name": "yt-dlp: Metadata + Transcript",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
-      "position": [240, -80],
+      "position": [
+        240,
+        -80
+      ],
       "credentials": {
         "sshPrivateKey": {
           "id": "YOUR_SSH_CREDENTIAL_ID",
@@ -196,30 +231,42 @@
     },
     {
       "parameters": {
-        "jsCode": "// Parse yt-dlp output: metadata JSON, then ===TRANSCRIPT===, then VTT.\nconst raw = $input.first().json.stdout || '';\nconst video = $('Loop Videos').item.json;\nconst [metaPart, vttPart] = raw.split('===TRANSCRIPT===');\n\nlet meta = {};\ntry { meta = JSON.parse((metaPart || '').trim()); } catch (e) { meta = {}; }\n\nconst lines = (vttPart || '').split('\\n');\nconst textLines = [];\nfor (const line of lines) {\n  const t = line.trim();\n  if (t.startsWith('WEBVTT') || t.startsWith('Kind:') || t.startsWith('Language:')) continue;\n  if (t.includes('-->') || t === '' || /^\\d+$/.test(t)) continue;\n  const cleaned = t.replace(/<[^>]+>/g, '').trim();\n  if (cleaned) textLines.push(cleaned);\n}\nconst deduped = textLines.filter((l, i) => i === 0 || l !== textLines[i - 1]);\nconst transcript = deduped.join(' ');\nconst hasTranscript = transcript.length > 100 && !transcript.includes('NO_TRANSCRIPT_FOUND');\n\nreturn [{ json: {\n  video_id: video.video_id,\n  title: meta.title || video.title,\n  channel: meta.channel || meta.uploader || video.channel,\n  mode: video.mode,\n  categories: video.categories,\n  description: (meta.description || '').substring(0, 8000),\n  upload_date: meta.upload_date || '',\n  duration: meta.duration_string || '',\n  transcript,\n  hasTranscript\n}}];"
+        "jsCode": "// Parse yt-dlp output: metadata JSON, then ===TRANSCRIPT===, then VTT.\nconst raw = $input.first().json.stdout || '';\nconst video = $('Loop Videos').item.json;\nconst [content, errPart] = raw.split('===ERRORS===');\nconst [metaPart, vttPart] = content.split('===TRANSCRIPT===');\nconst fetchError = (errPart || '').trim();\n\nlet meta = {};\ntry { meta = JSON.parse((metaPart || '').trim()); } catch (e) { meta = {}; }\n\nconst lines = (vttPart || '').split('\\n');\nconst textLines = [];\nfor (const line of lines) {\n  const t = line.trim();\n  if (t.startsWith('WEBVTT') || t.startsWith('Kind:') || t.startsWith('Language:')) continue;\n  if (t.includes('-->') || t === '' || /^\\d+$/.test(t)) continue;\n  const cleaned = t.replace(/<[^>]+>/g, '').trim();\n  if (cleaned) textLines.push(cleaned);\n}\nconst deduped = textLines.filter((l, i) => i === 0 || l !== textLines[i - 1]);\nconst transcript = deduped.join(' ');\nconst hasTranscript = transcript.length > 100 && !transcript.includes('NO_TRANSCRIPT_FOUND');\n\n// A refused download must never reach the ledger. Videos that are gone for good\n// (private, deleted) still pass through so they are not retried forever.\nconst gone = /private video|video (is )?unavailable|has been removed|no longer available|account.*terminated|members-only|join this channel/i.test(fetchError);\nconst refused = /sign in to confirm|not a bot|429|too many requests/i.test(fetchError);\nconst waiting = /premieres? in|live event will begin/i.test(fetchError); // not out yet: retry quietly\nconst blocked = !gone && (!meta.id || (!hasTranscript && refused));\n\nreturn [{ json: {\n  blocked,\n  waiting,\n  fetchError: fetchError.slice(-500),\n  video_id: video.video_id,\n  title: meta.title || video.title,\n  channel: meta.channel || meta.uploader || video.channel,\n  mode: video.mode,\n  categories: video.categories,\n  description: (meta.description || '').substring(0, 8000),\n  upload_date: meta.upload_date || '',\n  duration: meta.duration_string || '',\n  transcript,\n  hasTranscript\n}}];"
       },
       "id": "yw-0012",
       "name": "Parse Output",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [480, -80]
+      "position": [
+        480,
+        -80
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true },
+          "options": {
+            "caseSensitive": true
+          },
           "conditions": [
             {
               "id": "c-mode",
               "leftValue": "={{ $json.mode }}",
               "rightValue": "autofile",
-              "operator": { "type": "string", "operation": "equals" }
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             },
             {
               "id": "c-ts",
               "leftValue": "={{ $json.hasTranscript }}",
               "rightValue": "true",
-              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
@@ -230,7 +277,10 @@
       "name": "Autofile?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, -80]
+      "position": [
+        720,
+        -80
+      ]
     },
     {
       "parameters": {
@@ -240,12 +290,19 @@
       "name": "Format Autofile .md",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [960, -200]
+      "position": [
+        960,
+        -200
+      ]
     },
     {
       "parameters": {
         "name": "={{ $json.filename }}",
-        "driveId": { "__rl": true, "value": "My Drive", "mode": "list" },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
         "folderId": {
           "__rl": true,
           "value": "YOUR_INBOX_FOLDER_ID",
@@ -257,7 +314,10 @@
       "name": "Upload to _INBOX",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [1200, -200],
+      "position": [
+        1200,
+        -200
+      ],
       "credentials": {
         "googleDriveOAuth2Api": {
           "id": "YOUR_DRIVE_CREDENTIAL_ID",
@@ -273,7 +333,10 @@
       "name": "Build Mining Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [960, 40]
+      "position": [
+        960,
+        40
+      ]
     },
     {
       "parameters": {
@@ -286,7 +349,10 @@
               "name": "Authorization",
               "value": "Bearer YOUR_OPENROUTER_API_KEY"
             },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -298,7 +364,10 @@
       "name": "Mine via OpenRouter",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1200, 40]
+      "position": [
+        1200,
+        40
+      ]
     },
     {
       "parameters": {
@@ -308,7 +377,10 @@
       "name": "Format Digest Block",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1440, 40]
+      "position": [
+        1440,
+        40
+      ]
     },
     {
       "parameters": {
@@ -343,7 +415,10 @@
       "name": "Ledger Append",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1680, 0],
+      "position": [
+        1680,
+        0
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_GSHEETS_CREDENTIAL_ID",
@@ -360,7 +435,10 @@
       "name": "Wait 3s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1900, 0],
+      "position": [
+        1900,
+        0
+      ],
       "webhookId": "yt-watcher-wait-3s"
     },
     {
@@ -371,19 +449,28 @@
       "name": "Assemble Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-240, 320],
+      "position": [
+        -240,
+        320
+      ],
       "executeOnce": true
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true },
+          "options": {
+            "caseSensitive": true
+          },
           "conditions": [
             {
               "id": "c-hasdigest",
               "leftValue": "={{ $json.hasDigest }}",
               "rightValue": "true",
-              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ]
         },
@@ -393,7 +480,10 @@
       "name": "Has Digest?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [0, 320]
+      "position": [
+        0,
+        320
+      ]
     },
     {
       "parameters": {
@@ -407,7 +497,10 @@
       "name": "Send Digest Email",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [240, 240],
+      "position": [
+        240,
+        240
+      ],
       "webhookId": "yt-watcher-digest-email",
       "credentials": {
         "gmailOAuth2": {
@@ -424,12 +517,19 @@
       "name": "Digest to Binary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [240, 400]
+      "position": [
+        240,
+        400
+      ]
     },
     {
       "parameters": {
         "name": "={{ $json.filename }}",
-        "driveId": { "__rl": true, "value": "My Drive", "mode": "list" },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
         "folderId": {
           "__rl": true,
           "value": "YOUR_DIGEST_FOLDER_ID",
@@ -441,7 +541,10 @@
       "name": "Save Digest .md",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [480, 400],
+      "position": [
+        480,
+        400
+      ],
       "credentials": {
         "googleDriveOAuth2Api": {
           "id": "YOUR_DRIVE_CREDENTIAL_ID",
@@ -457,7 +560,10 @@
       "name": "Split Resources",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [240, 560]
+      "position": [
+        240,
+        560
+      ]
     },
     {
       "parameters": {
@@ -484,7 +590,10 @@
       "name": "Append Resources",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [480, 560],
+      "position": [
+        480,
+        560
+      ],
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_GSHEETS_CREDENTIAL_ID",
@@ -500,7 +609,10 @@
       "name": "Build Removal List",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-500, 260]
+      "position": [
+        -500,
+        260
+      ]
     },
     {
       "parameters": {
@@ -508,110 +620,400 @@
         "url": "=https://www.googleapis.com/youtube/v3/playlistItems?id={{ $json.playlistItemId }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "youTubeOAuth2Api",
-        "options": { "batching": { "batch": { "batchSize": 5, "batchInterval": 1000 } } }
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          }
+        }
       },
       "id": "yw-remove-from-queue",
       "name": "Remove from Queue Playlist",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [-280, 260],
-      "credentials": {"youTubeOAuth2Api": {"id": "YOUR_YOUTUBE_CREDENTIAL_ID", "name": "YouTube account"}},
+      "position": [
+        -280,
+        260
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "YOUR_YOUTUBE_CREDENTIAL_ID",
+          "name": "YouTube account"
+        }
+      },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true
+          },
+          "conditions": [
+            {
+              "id": "c-blocked",
+              "leftValue": "={{ $json.blocked }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "yw-0030",
+      "name": "Download Blocked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs last, after the digest is sent. Fails the run if any download was refused,\n// so an n8n error workflow (if you set one) fires. Blocked videos are not in the ledger and retry next run.\nconst items = [];\nlet run = 0;\nwhile (true) {\n  try { items.push(...$('Parse Output').all(0, run)); run++; } catch (e) { break; }\n}\nconst blocked = items.map(i => i.json).filter(j => j.blocked && !j.waiting);\nif (blocked.length) {\n  throw new Error(`YouTube refused ${blocked.length} of ${items.length} downloads. They will retry next run. If this repeats, refresh the YouTube cookies or update yt-dlp. First error: ${blocked[0].fetchError || 'no output'}`);\n}\nreturn [{ json: { checked: items.length, blocked: 0 } }];"
+      },
+      "id": "yw-0031",
+      "name": "Fail if Downloads Blocked",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1200
+      ]
     }
   ],
   "connections": {
     "Daily 5:30am": {
-      "main": [[
-        { "node": "Read playlists", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "Read playlists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Read playlists": {
-      "main": [[{ "node": "Read trusted_channels", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Read trusted_channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Read trusted_channels": {
-      "main": [[{ "node": "Read ledger", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Read ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Read ledger": {
-      "main": [[{ "node": "One Item Per Playlist", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "One Item Per Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "One Item Per Playlist": {
-      "main": [[{ "node": "Get Playlist Items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Get Playlist Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Get Playlist Items": {
-      "main": [[
-        { "node": "Resolve New Videos", "type": "main", "index": 0 },
-        { "node": "Build Removal List", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "Resolve New Videos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Removal List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Build Removal List": {
-      "main": [[{ "node": "Remove from Queue Playlist", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Remove from Queue Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Resolve New Videos": {
-      "main": [[{ "node": "Loop Videos", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Loop Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Loop Videos": {
       "main": [
-        [{ "node": "Assemble Digest", "type": "main", "index": 0 }],
-        [{ "node": "Needs Capture?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Assemble Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs Capture?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Needs Capture?": {
       "main": [
-        [{ "node": "yt-dlp: Metadata + Transcript", "type": "main", "index": 0 }],
-        [{ "node": "Ledger Append", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "yt-dlp: Metadata + Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ledger Append",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "yt-dlp: Metadata + Transcript": {
-      "main": [[{ "node": "Parse Output", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Parse Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Parse Output": {
-      "main": [[{ "node": "Autofile?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Download Blocked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Autofile?": {
       "main": [
-        [{ "node": "Format Autofile .md", "type": "main", "index": 0 }],
-        [{ "node": "Build Mining Prompt", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Format Autofile .md",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Mining Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Format Autofile .md": {
-      "main": [[{ "node": "Upload to _INBOX", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Upload to _INBOX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Upload to _INBOX": {
-      "main": [[{ "node": "Build Mining Prompt", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Build Mining Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Build Mining Prompt": {
-      "main": [[{ "node": "Mine via OpenRouter", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Mine via OpenRouter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Mine via OpenRouter": {
-      "main": [[{ "node": "Format Digest Block", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Format Digest Block",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Format Digest Block": {
-      "main": [[{ "node": "Ledger Append", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Ledger Append",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Ledger Append": {
-      "main": [[{ "node": "Wait 3s", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait 3s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Wait 3s": {
-      "main": [[{ "node": "Loop Videos", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Loop Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Assemble Digest": {
-      "main": [[{ "node": "Has Digest?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Has Digest?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fail if Downloads Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Has Digest?": {
       "main": [
         [
-          { "node": "Send Digest Email", "type": "main", "index": 0 },
-          { "node": "Digest to Binary", "type": "main", "index": 0 },
-          { "node": "Split Resources", "type": "main", "index": 0 }
+          {
+            "node": "Send Digest Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Digest to Binary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Resources",
+            "type": "main",
+            "index": 0
+          }
         ],
         []
       ]
     },
     "Digest to Binary": {
-      "main": [[{ "node": "Save Digest .md", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save Digest .md",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Split Resources": {
-      "main": [[{ "node": "Append Resources", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Append Resources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Blocked?": {
+      "main": [
+        [
+          {
+            "node": "Wait 3s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Autofile?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
